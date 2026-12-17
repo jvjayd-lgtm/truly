@@ -203,13 +203,13 @@
             0 games
           </span>
           <button id="quickAddJsonBtn" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500 hover:opacity-90 text-xs font-semibold text-white shadow-lg shadow-indigo-500/20 transition">
-            + Add Game
+            + Edit JSON
           </button>
         </div>
       </div>
 
       <!-- Category Filter Pills -->
-      <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
+      <div id="categoryBar" class="hidden items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
         <!-- Populated via JS -->
       </div>
 
@@ -286,11 +286,14 @@
           <iframe
             id="gameIframe"
             class="w-full h-full border-0 block"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-            allow="fullscreen; autoplay; gamepad"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock"
+            allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; picture-in-picture"
             loading="lazy"
             title="Proxy Games Player"
           ></iframe>
+          <div id="iframeEmbedNotice" class="hidden absolute bottom-3 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-md z-10 px-3.5 py-2.5 rounded-xl bg-[#111114]/95 backdrop-blur-md border border-amber-500/30 text-[11px] text-zinc-300 shadow-xl">
+            If the game stays blank or refuses to connect inside the frame, use <strong class="text-cyan-300">Popout</strong> in the top bar to open <span id="iframeTargetUrl" class="font-mono text-zinc-400 break-all"></span> directly.
+          </div>
         </div>
 
         <!-- Subtle Bottom Info Strip -->
@@ -399,17 +402,486 @@
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     /*************************************************************************
-     * 1. DEFAULT games.json REGISTRY (Empty by default)
+     * 1. DEFAULT games.json REGISTRY (All provided entries)
      *************************************************************************/
-    const DEFAULT_GAMES = [];
+    const DEFAULT_GAMES = [
+      {
+        "name": "Retro Bowl",
+        "game_url": "https://hfmanor.com/retro-bowl",
+        "game_image_icon": "https://hfmanor.com/image/retro-bowl",
+        "game-id": "retro-bowl",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/retro-bowl\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Subway Surfers",
+        "game_url": "https://hfmanor.com/subway-surfers",
+        "game_image_icon": "https://hfmanor.com/image/subway-surfers",
+        "game-id": "subway-surfers",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/subway-surfers\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Basketball Stars",
+        "game_url": "https://hfmanor.com/basketball-stars",
+        "game_image_icon": "https://hfmanor.com/image/basketball-stars",
+        "game-id": "basketball-stars",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/basketball-stars\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Basket Random",
+        "game_url": "https://hfmanor.com/basket-random",
+        "game_image_icon": "https://hfmanor.com/image/basket-random",
+        "game-id": "basket-random",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/basket-random\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Stickman Hook",
+        "game_url": "https://hfmanor.com/stickman-hook",
+        "game_image_icon": "https://hfmanor.com/image/stickman-hook",
+        "game-id": "stickman-hook",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/stickman-hook\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Smash Karts",
+        "game_url": "https://hfmanor.com/Smash Karts",
+        "game_image_icon": "https://hfmanor.com/image/Smash Karts",
+        "game-id": "Smash Karts",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/Smash Karts\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Cookie Clicker",
+        "game_url": "https://hfmanor.com/cookie-clicker",
+        "game_image_icon": "https://hfmanor.com/image/cookie-clicker",
+        "game-id": "cookie-clicker",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/cookie-clicker\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Moto X3M",
+        "game_url": "https://hfmanor.com/moto-X3M",
+        "game_image_icon": "https://hfmanor.com/image/moto-X3M",
+        "game-id": "moto-X3M",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/moto-X3M\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Bitlife",
+        "game_url": "https://hfmanor.com/bitlife",
+        "game_image_icon": "https://hfmanor.com/image/bitlife",
+        "game-id": "bitlife",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/bitlife\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Superhot",
+        "game_url": "https://hfmanor.com/superhot",
+        "game_image_icon": "https://hfmanor.com/image/superhot",
+        "game-id": "superhot",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/superhot\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "1v1lol",
+        "game_url": "https://hfmanor.com/1v1lol",
+        "game_image_icon": "https://hfmanor.com/image/1v1lol",
+        "game-id": "1v1lol",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/1v1lol\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Roblox",
+        "game_url": "https://hfmanor.com/roblox",
+        "game_image_icon": "https://hfmanor.com/image/roblox",
+        "game-id": "roblox",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/roblox\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Among Us",
+        "game_url": "https://hfmanor.com/among-us",
+        "game_image_icon": "https://hfmanor.com/image/among-us",
+        "game-id": "among-us",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/among-us\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Snow Rider 3D",
+        "game_url": "https://games.mathpapers.org/snowrider3d/index.html",
+        "game_image_icon": "https://hfmanor.com/image/Snow Rider 3D",
+        "game-id": "Snow Rider 3D",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/Snow-Rider-3D\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Minecraft",
+        "game_url": "https://hfmanor.com/Minecraft",
+        "game_image_icon": "https://hfmanor.com/image/Minecraft",
+        "game-id": "Minecraft",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/Minecraft\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Soundboard",
+        "game_url": "https://hfmanor.com/soundboard",
+        "game_image_icon": "https://hfmanor.com/image/soundboard",
+        "game-id": "soundboard",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/soundboard\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Madalin Stunt Cars 2",
+        "game_url": "https://hfmanor.com/madalin-stunt-cars-2",
+        "game_image_icon": "https://hfmanor.com/image/madalin-stunt-cars-2",
+        "game-id": "madalin-stunt-cars-2",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/madalin-stunt-cars-2\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Deepest Sword",
+        "game_url": "https://hfmanor.com/deepest-sword",
+        "game_image_icon": "https://hfmanor.com/image/deepest-sword",
+        "game-id": "deepest-sword",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/deepest-sword\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Soccer Skills",
+        "game_url": "https://hfmanor.com/soccer-skills",
+        "game_image_icon": "https://hfmanor.com/image/soccer-skills",
+        "game-id": "soccer-skills",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/soccer-skills\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Javascript Snake",
+        "game_url": "https://hfmanor.com/javascript-snake",
+        "game_image_icon": "https://hfmanor.com/image/javascript-snake",
+        "game-id": "javascript-snake",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/javascript-snake\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Basketbros Io",
+        "game_url": "https://hfmanor.com/basketbros-io",
+        "game_image_icon": "https://hfmanor.com/image/basketbros-io",
+        "game-id": "basketbros-io",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/basketbros-io\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Slitherio",
+        "game_url": "https://hfmanor.com/slitherio",
+        "game_image_icon": "https://hfmanor.com/image/slitherio",
+        "game-id": "slitherio",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/slitherio\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Fortnite",
+        "game_url": "https://hfmanor.com/fortnite",
+        "game_image_icon": "https://hfmanor.com/image/fortnite",
+        "game-id": "fortnite",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/fortnite\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Slope 2",
+        "game_url": "https://hfmanor.com/slope-2",
+        "game_image_icon": "https://hfmanor.com/image/slope-2",
+        "game-id": "slope-2",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/slope-2\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Madalin Stunt Cars 3",
+        "game_url": "https://hfmanor.com/madalin-stunt-cars-3",
+        "game_image_icon": "https://hfmanor.com/image/madalin-stunt-cars-3",
+        "game-id": "madalin-stunt-cars-3",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/madalin-stunt-cars-3\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Geodash",
+        "game_url": "https://hfmanor.com/geodash",
+        "game_image_icon": "https://hfmanor.com/image/geodash",
+        "game-id": "geodash",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/geodash\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Stick Duel Battle",
+        "game_url": "https://hfmanor.com/stick-duel-battle",
+        "game_image_icon": "https://hfmanor.com/image/stick-duel-battle",
+        "game-id": "stick-duel-battle",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/stick-duel-battle\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Getaway Shootout",
+        "game_url": "https://hfmanor.com/getaway-shootout",
+        "game_image_icon": "https://hfmanor.com/image/getaway-shootout",
+        "game-id": "getaway-shootout",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/getaway-shootout\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Cluster Rush",
+        "game_url": "https://hfmanor.com/cluster-rush",
+        "game_image_icon": "https://hfmanor.com/image/cluster-rush",
+        "game-id": "cluster-rush",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/cluster-rush\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Tunnel Rush",
+        "game_url": "https://hfmanor.com/tunnel-rush",
+        "game_image_icon": "https://hfmanor.com/image/tunnel-rush",
+        "game-id": "tunnel-rush",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/tunnel-rush\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Tiny Fishing",
+        "game_url": "https://hfmanor.com/tiny-fishing",
+        "game_image_icon": "https://hfmanor.com/image/tiny-fishing",
+        "game-id": "tiny-fishing",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/tiny-fishing\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Pixel Gun Survival",
+        "game_url": "https://hfmanor.com/pixel-gun-survival",
+        "game_image_icon": "https://hfmanor.com/image/pixel-gun-survival",
+        "game-id": "pixel-gun-survival",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/pixel-gun-survival\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Aquapark Slides",
+        "game_url": "https://hfmanor.com/aquapark-slides",
+        "game_image_icon": "https://hfmanor.com/image/aquapark-slides",
+        "game-id": "aquapark-slides",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/aquapark-slides\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Getting Over It",
+        "game_url": "https://hfmanor.com/getting-over-it",
+        "game_image_icon": "https://hfmanor.com/image/getting-over-it",
+        "game-id": "getting-over-it",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/getting-over-it\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Rocket League",
+        "game_url": "https://hfmanor.com/Rocket-League",
+        "game_image_icon": "https://hfmanor.com/image/Rocket-League",
+        "game-id": "Rocket-League",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/Rocket-League\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Doodle Jump",
+        "game_url": "https://hfmanor.com/doodle-jump",
+        "game_image_icon": "https://hfmanor.com/image/doodle-jump",
+        "game-id": "doodle-jump",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/doodle-jump\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Merge Round Racers",
+        "game_url": "https://hfmanor.com/merge-round-racers",
+        "game_image_icon": "https://hfmanor.com/image/merge-round-racers",
+        "game-id": "merge-round-racers",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/merge-round-racers\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Bloxors",
+        "game_url": "https://hfmanor.com/bloxors",
+        "game_image_icon": "https://hfmanor.com/image/bloxors",
+        "game-id": "bloxors",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/bloxors\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Temple Run 2",
+        "game_url": "https://hfmanor.com/temple-run-2",
+        "game_image_icon": "https://hfmanor.com/image/temple-run-2",
+        "game-id": "temple-run-2",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/temple-run-2\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Google Feud",
+        "game_url": "https://hfmanor.com/google-feud",
+        "game_image_icon": "https://hfmanor.com/image/google-feud",
+        "game-id": "google-feud",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/google-feud\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Drift Boss",
+        "game_url": "https://hfmanor.com/drift-boss",
+        "game_image_icon": "https://hfmanor.com/image/drift-boss",
+        "game-id": "drift-boss",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/drift-boss\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Soccer Random",
+        "game_url": "https://hfmanor.com/soccer-random",
+        "game_image_icon": "https://hfmanor.com/image/soccer-random",
+        "game-id": "soccer-random",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/soccer-random\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Moto X3M Pool",
+        "game_url": "https://hfmanor.com/moto-X3M-pool",
+        "game_image_icon": "https://hfmanor.com/image/moto-X3M-pool",
+        "game-id": "moto-X3M-pool",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/moto-X3M-pool\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Vex6",
+        "game_url": "https://hfmanor.com/vex6",
+        "game_image_icon": "https://hfmanor.com/image/vex6",
+        "game-id": "vex6",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/vex6\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Blockpost",
+        "game_url": "https://hfmanor.com/blockpost",
+        "game_image_icon": "https://hfmanor.com/image/blockpost",
+        "game-id": "blockpost",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/blockpost\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Tanuki Sunset",
+        "game_url": "https://hfmanor.com/tanuki-sunset",
+        "game_image_icon": "https://hfmanor.com/image/tanuki-sunset",
+        "game-id": "tanuki-sunset",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/tanuki-sunset\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Crossyroad",
+        "game_url": "https://hfmanor.com/crossyroad",
+        "game_image_icon": "https://hfmanor.com/image/crossyroad",
+        "game-id": "crossyroad",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/crossyroad\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Volley Random",
+        "game_url": "https://hfmanor.com/volley-random",
+        "game_image_icon": "https://hfmanor.com/image/volley-random",
+        "game-id": "volley-random",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/volley-random\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "2048",
+        "game_url": "https://hfmanor.com/2048",
+        "game_image_icon": "https://hfmanor.com/image/2048",
+        "game-id": "2048",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/2048\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Monster Tracks",
+        "game_url": "https://hfmanor.com/monster-tracks",
+        "game_image_icon": "https://hfmanor.com/image/monster-tracks",
+        "game-id": "monster-tracks",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/monster-tracks\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Monkey Mart",
+        "game_url": "https://hfmanor.com/Monkey Mart",
+        "game_image_icon": "https://hfmanor.com/image/Monkey Mart",
+        "game-id": "Monkey Mart",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/Monkey Mart\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Baldis Basics",
+        "game_url": "https://hfmanor.com/baldis-basics",
+        "game_image_icon": "https://hfmanor.com/image/baldis-basics",
+        "game-id": "baldis-basics",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/baldis-basics\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Worlds Hardest Game 2",
+        "game_url": "https://hfmanor.com/worlds-hardest-game-2",
+        "game_image_icon": "https://hfmanor.com/image/worlds-hardest-game-2",
+        "game-id": "worlds-hardest-game-2",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/worlds-hardest-game-2\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Krunker",
+        "game_url": "https://hfmanor.com/krunker",
+        "game_image_icon": "https://hfmanor.com/image/krunker",
+        "game-id": "krunker",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/krunker\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Drive Mad",
+        "game_url": "https://hfmanor.com/drive-mad",
+        "game_image_icon": "https://hfmanor.com/image/drive-mad",
+        "game-id": "drive-mad",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/drive-mad\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Draw The Hill",
+        "game_url": "https://hfmanor.com/draw-the-hill",
+        "game_image_icon": "https://hfmanor.com/image/draw-the-hill",
+        "game-id": "draw-the-hill",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/draw-the-hill\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Sm64",
+        "game_url": "https://hfmanor.com/sm64",
+        "game_image_icon": "https://hfmanor.com/image/sm64",
+        "game-id": "sm64",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/sm64\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Ducklife4",
+        "game_url": "https://hfmanor.com/ducklife4",
+        "game_image_icon": "https://hfmanor.com/image/ducklife4",
+        "game-id": "ducklife4",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/ducklife4\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Tactical Weapon Pack 2",
+        "game_url": "https://hfmanor.com/tactical-weapon-pack-2",
+        "game_image_icon": "https://hfmanor.com/image/tactical-weapon-pack-2",
+        "game-id": "tactical-weapon-pack-2",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/tactical-weapon-pack-2\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Scrapmetal",
+        "game_url": "https://hfmanor.com/scrapmetal",
+        "game_image_icon": "https://hfmanor.com/image/scrapmetal",
+        "game-id": "scrapmetal",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/scrapmetal\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Ovo",
+        "game_url": "https://hfmanor.com/ovo",
+        "game_image_icon": "https://hfmanor.com/image/ovo",
+        "game-id": "ovo",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/ovo\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      },
+      {
+        "name": "Stealingthediamond",
+        "game_url": "https://hfmanor.com/stealingthediamond",
+        "game_image_icon": "https://hfmanor.com/image/stealingthediamond",
+        "game-id": "stealingthediamond",
+        "iframe": " <iframe width=\"1366\" height=\"768\" src=\"https://hfmanor.com/stealingthediamond\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe> "
+      }
+    ];
 
-    // Minimalist geometric SVG thumbnails for cards
+    // Minimalist geometric SVG fallback icon for cards
     const CARD_ICONS = {
-      default: `<svg class="w-14 h-14 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`
+      default: `<svg class="w-12 h-12 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`
     };
 
-    const STORAGE_KEY = 'proxy_games_json_v2';
-    const CATEGORIES = ['All', 'Arcade', 'Puzzle', 'Classic', 'Action'];
+    const CARD_ACCENTS = [
+      'from-indigo-500/25 via-cyan-500/15 to-zinc-900',
+      'from-cyan-500/25 via-sky-500/15 to-zinc-900',
+      'from-fuchsia-500/20 via-indigo-500/15 to-zinc-900',
+      'from-emerald-500/20 via-cyan-500/15 to-zinc-900'
+    ];
+
+    const STORAGE_KEY = 'proxy_games_json_v3';
+    const CATEGORIES = ['All'];
+
+    function getGameTitle(game) {
+      return game.name || game.title || 'Untitled';
+    }
+
+    function getGameId(game, index = 0) {
+      return game['game-id'] || game.id || `game-${index + 1}`;
+    }
+
+    function getGameUrl(game) {
+      if (game.game_url) return encodeURI(String(game.game_url).trim());
+      if (game.iframeUrl) return encodeURI(String(game.iframeUrl).trim());
+      if (game.iframe) {
+        const match = String(game.iframe).match(/src=["']([^"']+)["']/i);
+        if (match && match[1]) return encodeURI(match[1].trim());
+      }
+      return '';
+    }
+
+    function getGameIconUrl(game) {
+      if (!game.game_image_icon) return '';
+      return encodeURI(String(game.game_image_icon).trim());
+    }
+
+    function getGameCategory(game) {
+      return game.category || game['game-id'] || 'Arcade';
+    }
 
     /*************************************************************************
      * 2. STATE & DOM
@@ -435,6 +907,8 @@
     const playerView = document.getElementById('playerView');
     const playerStage = document.getElementById('playerStage');
     const gameIframe = document.getElementById('gameIframe');
+    const iframeEmbedNotice = document.getElementById('iframeEmbedNotice');
+    const iframeTargetUrl = document.getElementById('iframeTargetUrl');
     const playerTitle = document.getElementById('playerTitle');
     const playerCategory = document.getElementById('playerCategory');
     const playerDescription = document.getElementById('playerDescription');
@@ -455,7 +929,7 @@
           if (Array.isArray(parsed)) return parsed;
         }
       } catch (_) {}
-      return DEFAULT_GAMES;
+      return DEFAULT_GAMES.map(item => ({ ...item }));
     }
 
     function saveGames(list) {
@@ -505,13 +979,12 @@
 
     function renderGrid() {
       const q = searchQuery.trim().toLowerCase();
-      const filtered = games.filter(g => {
-        const okCat = activeCategory === 'All' || (g.category || '').toLowerCase() === activeCategory.toLowerCase();
-        const okQ = !q ||
-          (g.title || '').toLowerCase().includes(q) ||
-          (g.category || '').toLowerCase().includes(q) ||
-          (g.description || '').toLowerCase().includes(q);
-        return okCat && okQ;
+      const filtered = games.filter((g, idx) => {
+        const title = getGameTitle(g).toLowerCase();
+        const gid = getGameId(g, idx).toLowerCase();
+        const url = getGameUrl(g).toLowerCase();
+        const okQ = !q || title.includes(q) || gid.includes(q) || url.includes(q);
+        return okQ;
       });
 
       gameCountLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'game' : 'games'}`;
@@ -523,11 +996,11 @@
         emptyState.classList.add('flex');
         if (games.length === 0) {
           emptyStateTitle.textContent = 'Your library is empty';
-          emptyStateDesc.innerHTML = 'Open the <code class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-cyan-300 font-mono text-xs">games.json</code> Manager to add iframe embeds or upload a local JSON file.';
+          emptyStateDesc.innerHTML = 'Open the <code class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-cyan-300 font-mono text-xs">games.json</code> Manager to add iframe embeds or restore the default list.';
           resetFiltersBtn.classList.add('hidden');
         } else {
-          emptyStateTitle.textContent = 'No games match your filter';
-          emptyStateDesc.textContent = 'Try another search term or add a new iframe entry in the JSON manager.';
+          emptyStateTitle.textContent = 'No games match your search';
+          emptyStateDesc.textContent = 'Try searching by another game name or game-id.';
           resetFiltersBtn.classList.remove('hidden');
         }
         return;
@@ -537,25 +1010,31 @@
       emptyState.classList.remove('flex');
       gamesGrid.classList.remove('hidden');
 
-      filtered.forEach(game => {
+      filtered.forEach((game, idx) => {
         const card = document.createElement('article');
         card.className = 'surface-card group rounded-2xl overflow-hidden flex flex-col cursor-pointer';
         const isOffline = Boolean(game.srcdoc);
-        const accent = game.accent || 'from-indigo-500/25 via-cyan-500/15 to-zinc-900';
-        const iconSvg = CARD_ICONS[game.icon] || CARD_ICONS.default;
+        const accent = game.accent || CARD_ACCENTS[idx % CARD_ACCENTS.length];
+        const title = getGameTitle(game);
+        const gameId = getGameId(game, idx);
+        const iconUrl = getGameIconUrl(game);
 
         card.innerHTML = `
-          <!-- Geometric Banner Thumbnail -->
+          <!-- Banner Thumbnail -->
           <div class="relative h-40 bg-gradient-to-br ${accent} flex items-center justify-center overflow-hidden border-b border-white/[0.06]">
             <div class="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:16px_16px]"></div>
-            <div class="relative z-10 transform group-hover:scale-110 transition-transform duration-300">
-              ${iconSvg}
+            <div class="relative z-10 w-full h-full flex items-center justify-center p-4 transform group-hover:scale-105 transition-transform duration-300">
+              ${
+                iconUrl
+                  ? `<img src="${escapeHtml(iconUrl)}" alt="${escapeHtml(title)}" loading="lazy" class="max-h-28 max-w-full rounded-xl object-contain shadow-lg" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" /><div class="hidden">${CARD_ICONS.default}</div>`
+                  : CARD_ICONS.default
+              }
             </div>
             <!-- Top Badges -->
-            <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-[10px] font-semibold uppercase tracking-wider text-zinc-200">
-              ${escapeHtml(game.category || 'Arcade')}
+            <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-white/10 text-[10px] font-mono text-zinc-200 max-w-[60%] truncate">
+              ${escapeHtml(gameId)}
             </span>
-            <span class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-[10px] font-semibold ${isOffline ? 'text-emerald-400' : 'text-cyan-400'}">
+            <span class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-white/10 text-[10px] font-semibold ${isOffline ? 'text-emerald-400' : 'text-cyan-400'}">
               ${isOffline ? 'Instant Play' : 'Embed'}
             </span>
             <!-- Hover Play Overlay -->
@@ -570,13 +1049,13 @@
 
           <!-- Card Meta -->
           <div class="p-4 flex-1 flex flex-col">
-            <h3 class="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors mb-1">${escapeHtml(game.title || 'Untitled')}</h3>
-            <p class="text-xs text-zinc-400 leading-relaxed line-clamp-2 flex-1">
-              ${escapeHtml(game.description || 'Launch this iframe game instantly.')}
+            <h3 class="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors mb-1 truncate">${escapeHtml(title)}</h3>
+            <p class="text-xs font-mono text-zinc-400 truncate flex-1">
+              ${escapeHtml(getGameUrl(game) || gameId)}
             </p>
           </div>
         `;
-        card.onclick = () => launchGame(game);
+        card.onclick = () => launchGame(game, idx);
         gamesGrid.appendChild(card);
       });
     }
@@ -584,26 +1063,30 @@
     /*************************************************************************
      * 5. PLAYER VIEW
      *************************************************************************/
-    function launchGame(game) {
+    function launchGame(game, idx = 0) {
       activeGame = game;
       gridView.classList.add('hidden');
       playerView.classList.remove('hidden');
 
-      playerTitle.textContent = game.title || 'Untitled';
-      playerCategory.textContent = game.category || 'Arcade';
-      playerDescription.textContent = game.description || '';
-      playerIdBadge.textContent = `id: ${game.id || 'game'}`;
+      const title = getGameTitle(game);
+      const gameId = getGameId(game, idx);
+      const targetUrl = getGameUrl(game);
+
+      playerTitle.textContent = title;
+      playerCategory.textContent = getGameCategory(game);
+      playerDescription.textContent = targetUrl || `Playing ${title}`;
+      playerIdBadge.textContent = `game-id: ${gameId}`;
 
       const isOffline = Boolean(game.srcdoc);
-      playerTypeBadge.textContent = isOffline ? 'Instant Play' : 'External Embed';
+      playerTypeBadge.textContent = isOffline ? 'Instant Play' : 'Iframe Embed';
       playerTypeBadge.className = isOffline
         ? 'px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-semibold text-emerald-400'
         : 'px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/20 text-[10px] font-semibold text-cyan-400';
 
-      if (game.iframeUrl && !game.srcdoc) {
+      if (targetUrl && !isOffline) {
         popoutGameBtn.classList.remove('hidden');
         popoutGameBtn.classList.add('inline-flex');
-        popoutGameBtn.onclick = () => window.open(game.iframeUrl, '_blank', 'noopener,noreferrer');
+        popoutGameBtn.onclick = () => window.open(targetUrl, '_blank', 'noopener,noreferrer');
       } else {
         popoutGameBtn.classList.add('hidden');
         popoutGameBtn.classList.remove('inline-flex');
@@ -616,10 +1099,18 @@
     function loadIframe(game) {
       gameIframe.removeAttribute('src');
       gameIframe.removeAttribute('srcdoc');
+      iframeEmbedNotice.classList.add('hidden');
+
       if (game.srcdoc) {
         gameIframe.srcdoc = game.srcdoc;
-      } else if (game.iframeUrl) {
-        gameIframe.src = game.iframeUrl;
+        return;
+      }
+
+      const targetUrl = getGameUrl(game);
+      if (targetUrl) {
+        iframeTargetUrl.textContent = targetUrl;
+        iframeEmbedNotice.classList.remove('hidden');
+        gameIframe.src = targetUrl;
       }
     }
 
@@ -628,6 +1119,7 @@
       activeGame = null;
       gameIframe.removeAttribute('src');
       gameIframe.removeAttribute('srcdoc');
+      iframeEmbedNotice.classList.add('hidden');
       playerView.classList.add('hidden');
       gridView.classList.remove('hidden');
     }
@@ -752,19 +1244,19 @@
       try {
         const parsed = JSON.parse(jsonTextarea.value);
         if (!Array.isArray(parsed)) throw new Error('Root must be an array.');
+        const slug = 'custom-game-' + Math.floor(Math.random() * 900 + 100);
+        const url = `https://hfmanor.com/${slug}`;
         parsed.push({
-          id: 'embed-' + Math.floor(Math.random() * 900 + 100),
-          title: 'Custom Embed Game',
-          category: 'Arcade',
-          description: 'Replace iframeUrl with any embeddable HTML5 game URL.',
-          accent: 'from-fuchsia-500/25 via-indigo-500/20 to-zinc-900',
-          icon: 'default',
-          iframeUrl: 'https://example.com'
+          "name": "Custom Game",
+          "game_url": url,
+          "game_image_icon": `https://hfmanor.com/image/${slug}`,
+          "game-id": slug,
+          "iframe": ` <iframe width="1366" height="768" src="${url}" title="Custom Game" frameborder="0" allowfullscreen></iframe> `
         });
         jsonTextarea.value = JSON.stringify(parsed, null, 2);
         jsonTextarea.scrollTop = jsonTextarea.scrollHeight;
         validateLiveJson();
-        showToast('Template added — update iframeUrl & save');
+        showToast('Template added — update & save');
       } catch (err) {
         jsonErrorBox.textContent = 'Fix JSON first: ' + err.message;
         jsonErrorBox.classList.remove('hidden');
@@ -796,14 +1288,14 @@
 
     function resetToDefaults() {
       localStorage.removeItem(STORAGE_KEY);
-      games = [];
+      games = DEFAULT_GAMES.map(item => ({ ...item }));
       if (!playerView.classList.contains('hidden')) closePlayer();
       if (!jsonModal.classList.contains('hidden')) {
         jsonTextarea.value = JSON.stringify(games, null, 2);
         validateLiveJson();
       }
       renderGrid();
-      showToast('Library cleared');
+      showToast(`Restored ${games.length} default games`);
     }
 
     document.getElementById('footerResetBtn').onclick = resetToDefaults;
