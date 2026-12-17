@@ -1,132 +1,1208 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Games</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proxy Games — Instant Unblocked Arcade</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            elevated: '#111114',
+          },
+        },
+      },
+    };
+  </script>
+
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    :root {
+      color-scheme: dark;
     }
 
     body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-      color: white;
-      min-height: 100vh;
-      padding: 40px 20px;
+      background-color: #09090b;
+      color: #f4f4f5;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.16), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 0%, rgba(34, 211, 238, 0.08), transparent);
+      background-attachment: fixed;
     }
 
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
+    /* Glassmorphic Header & Modal Surfaces */
+    .glass-nav {
+      background: rgba(9, 9, 11, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    header {
-      text-align: center;
-      margin-bottom: 50px;
+    .surface-card {
+      background: #111114;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease,
+                  box-shadow 0.25s ease;
     }
 
-    h1 {
-      font-size: 3rem;
-      margin-bottom: 10px;
-      background: linear-gradient(to right, #00f5a0, #00d9f5);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .surface-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(99, 102, 241, 0.45);
+      box-shadow:
+        0 20px 40px -16px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(34, 211, 238, 0.18),
+        0 0 32px -12px rgba(99, 102, 241, 0.35);
     }
 
-    .subtitle {
-      color: #aaa;
-      font-size: 1.2rem;
+    /* Subtle animated pulse for status badge */
+    @keyframes statusPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.92); }
+    }
+    .status-dot {
+      animation: statusPulse 2.4s ease-in-out infinite;
     }
 
-    .games {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 25px;
+    /* Hide scrollbars inside horizontal pill strip */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Theater Fullscreen */
+    .player-stage:fullscreen {
+      background: #000;
+      border-radius: 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+    }
+    .player-stage:fullscreen .iframe-wrap {
+      flex: 1;
+      height: auto !important;
     }
 
-    .game {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 25px;
-      text-align: center;
-      transition: 0.3s;
-      backdrop-filter: blur(10px);
+    /* Custom Scrollbar for JSON editor */
+    textarea.json-editor::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
     }
-
-    .game:hover {
-      transform: translateY(-8px);
-      background: rgba(255, 255, 255, 0.12);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    textarea.json-editor::-webkit-scrollbar-track {
+      background: #09090b;
     }
-
-    .game h3 {
-      font-size: 1.4rem;
-      margin-bottom: 12px;
+    textarea.json-editor::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
     }
-
-    .game p {
-      color: #bbb;
-      font-size: 0.95rem;
-      margin-bottom: 20px;
-    }
-
-    .play-btn {
-      display: inline-block;
-      background: linear-gradient(to right, #00f5a0, #00d9f5);
-      color: #111;
-      padding: 10px 22px;
-      border-radius: 30px;
-      text-decoration: none;
-      font-weight: 600;
-      transition: 0.2s;
-    }
-
-    .play-btn:hover {
-      transform: scale(1.05);
+    textarea.json-editor::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.24);
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <h1>My Games</h1>
-      <p class="subtitle">Welcome to my game collection</p>
-    </header>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-cyan-200">
 
-    <div class="games">
-      <!-- Game 1 -->
-      <div class="game">
-        <h3>Slope</h3>
-        <p>Fast-paced endless running game</p>
-        <a class="play-btn" href="https://slope-game.org/" target="_blank">Play Now</a>
+  <!-- ==================== STICKY GLASS NAVBAR ==================== -->
+  <header class="glass-nav sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-16 flex items-center justify-between gap-4">
+        <!-- Brand Mark: Proxy Games -->
+        <button id="brandHomeBtn" class="flex items-center gap-3 group focus:outline-none shrink-0">
+          <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 p-[1px] shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+            <div class="w-full h-full rounded-[11px] bg-[#09090b] flex items-center justify-center">
+              <!-- Minimalist Geometric Shield + Play Prism SVG -->
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2.5L20.5 7.25V16.75L12 21.5L3.5 16.75V7.25L12 2.5Z" stroke="url(#pgGrad)" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M10.25 8.8L15.75 12L10.25 15.2V8.8Z" fill="url(#pgGrad)"/>
+                <defs>
+                  <linearGradient id="pgGrad" x1="3.5" y1="2.5" x2="20.5" y2="21.5" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#818cf8"/>
+                    <stop offset="1" stop-color="#22d3ee"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+          </div>
+          <div class="flex flex-col items-start">
+            <div class="flex items-center gap-2">
+              <span class="text-base font-bold tracking-tight text-white">Proxy<span class="bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">Games</span></span>
+              <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[10px] font-semibold text-emerald-400 leading-none">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 status-dot"></span>
+                Ready
+              </span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Pill Search Bar -->
+        <div class="flex-1 max-w-md hidden sm:block">
+          <div class="relative group">
+            <svg class="w-4 h-4 text-zinc-500 group-focus-within:text-cyan-400 transition-colors absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Search library..."
+              class="w-full pl-10 pr-16 py-2 rounded-full bg-[#111114]/90 border border-white/10 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500/70 focus:ring-2 focus:ring-indigo-500/20 transition"
+            />
+            <div id="searchShortcutHint" class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 pointer-events-none">
+              <kbd class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono text-zinc-400">⌘K</kbd>
+            </div>
+            <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white transition" title="Clear search">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Action Button -->
+        <button id="openJsonBtn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs sm:text-sm font-medium text-zinc-100 transition shrink-0">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          <span>Manage JSON</span>
+        </button>
       </div>
 
-      <!-- Game 2 -->
-      <div class="game">
-        <h3>2048</h3>
-        <p>Classic number puzzle game</p>
-        <a class="play-btn" href="https://play2048.co/" target="_blank">Play Now</a>
+      <!-- Mobile Search Bar -->
+      <div class="pb-3 sm:hidden">
+        <div class="relative">
+          <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            id="searchInputMobile"
+            type="text"
+            placeholder="Search games or categories..."
+            class="w-full pl-10 pr-4 py-2 rounded-full bg-[#111114] border border-white/10 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500/70 transition"
+          />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#111114]/95 backdrop-blur-md border border-white/15 text-xs sm:text-sm font-medium text-white shadow-2xl">
+      <span id="toastIcon" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toastMessage">Updated</span>
+    </div>
+
+    <!-- ===== LIBRARY GRID VIEW ===== -->
+    <section id="gridView">
+      <!-- Minimalist Hero + Filter Strip -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-400 mb-2">Unblocked Library</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Instant play, zero clutter.
+          </h1>
+          <p class="text-sm text-zinc-400 mt-1.5 max-w-lg">
+            Powered by an editable <code class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-cyan-300 font-mono text-xs">games.json</code> iframe registry persisted locally in your browser.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 self-start md:self-auto">
+          <span id="gameCountLabel" class="px-3 py-1.5 rounded-full bg-[#111114] border border-white/10 text-xs font-medium text-zinc-400">
+            0 games
+          </span>
+          <button id="quickAddJsonBtn" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500 hover:opacity-90 text-xs font-semibold text-white shadow-lg shadow-indigo-500/20 transition">
+            + Add Game
+          </button>
+        </div>
       </div>
 
-      <!-- Game 3 -->
-      <div class="game">
-        <h3>Chrome Dino</h3>
-        <p>The famous offline dinosaur game</p>
-        <a class="play-btn" href="https://chromedino.com/" target="_blank">Play Now</a>
+      <!-- Category Filter Pills -->
+      <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
+        <!-- Populated via JS -->
       </div>
 
-      <!-- Game 4 -->
-      <div class="game">
-        <h3>Flappy Bird</h3>
-        <p>Tap to fly and avoid the pipes</p>
-        <a class="play-btn" href="https://flappybird.io/" target="_blank">Play Now</a>
+      <!-- Responsive Games Grid -->
+      <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden flex-col items-center justify-center text-center py-24 px-4 rounded-3xl bg-[#111114]/60 border border-dashed border-white/10">
+        <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-4">
+          <svg class="w-7 h-7 text-zinc-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-semibold text-white mb-1">No games match your filter</h3>
+        <p class="text-sm text-zinc-400 max-w-xs mb-5">Try another search term or add a new iframe entry in the JSON manager.</p>
+        <button id="resetFiltersBtn" class="px-4 py-2 rounded-full bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold transition">
+          Reset Filters
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== THEATER-MODE PLAYER VIEW ===== -->
+    <section id="playerView" class="hidden">
+      <div id="playerStage" class="player-stage rounded-2xl overflow-hidden bg-[#111114] border border-white/10 shadow-2xl shadow-black/80">
+        <!-- Glass Top Control Bar -->
+        <div class="h-14 px-3 sm:px-5 bg-[#09090b]/90 backdrop-blur-md border-b border-white/10 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button id="backToGamesBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-zinc-100 transition shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              </svg>
+              <span>Library</span>
+            </button>
+
+            <div class="h-4 w-[1px] bg-white/10 hidden sm:block"></div>
+
+            <div class="flex items-center gap-2 min-w-0">
+              <h2 id="playerTitle" class="text-sm font-bold text-white truncate">Game Title</h2>
+              <span id="playerCategory" class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-[10px] font-semibold text-indigo-300 shrink-0">Arcade</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="popoutGameBtn" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-zinc-200 transition" title="Open in new tab">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+              <span class="hidden sm:inline">Popout</span>
+            </button>
+            <button id="reloadGameBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-zinc-200 transition" title="Reload iframe">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span class="hidden sm:inline">Reload</span>
+            </button>
+            <button id="fullscreenBtn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500 hover:opacity-90 text-xs font-semibold text-white transition shadow-lg shadow-indigo-500/20" title="Toggle fullscreen">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+              <span class="hidden sm:inline">Fullscreen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Iframe Viewport -->
+        <div class="iframe-wrap relative w-full bg-[#060608]" style="height: min(74vh, 680px);">
+          <iframe
+            id="gameIframe"
+            class="w-full h-full border-0 block"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            allow="fullscreen; autoplay; gamepad"
+            loading="lazy"
+            title="Proxy Games Player"
+          ></iframe>
+        </div>
+
+        <!-- Subtle Bottom Info Strip -->
+        <div class="px-4 sm:px-5 py-3 bg-[#09090b]/80 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <p id="playerDescription" class="text-zinc-400 truncate"></p>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="playerTypeBadge" class="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-semibold text-emerald-400">Instant Play</span>
+            <span id="playerIdBadge" class="font-mono text-[11px] text-zinc-500">id: snake</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-white/[0.06] py-6 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-zinc-400">Proxy Games</span>
+        <span>&bull;</span>
+        <span>Single-file static portal powered by <code class="font-mono text-zinc-400">games.json</code></span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button id="footerJsonBtn" class="hover:text-cyan-400 transition">Edit JSON</button>
+        <button id="footerResetBtn" class="hover:text-rose-400 transition">Reset Defaults</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MANAGE games.json MODAL ==================== -->
+  <div id="jsonModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-[#111114] border border-white/10 shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 border border-indigo-500/30 flex items-center justify-center">
+            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Manage <span class="font-mono text-cyan-400">games.json</span></h2>
+            <p class="text-xs text-zinc-400">Store games as <code class="font-mono text-zinc-300">srcdoc</code> (offline) or <code class="font-mono text-zinc-300">iframeUrl</code> (external embed).</p>
+          </div>
+        </div>
+        <button id="closeJsonModalBtn" class="p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Toolbar -->
+      <div class="px-5 py-3 bg-[#09090b]/70 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-zinc-200 transition">
+            <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Upload .json
+            <input id="uploadJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="downloadJsonBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-zinc-200 transition">
+            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Download
+          </button>
+          <button id="insertTemplateBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-xs font-medium text-indigo-300 transition">
+            + Add Template Entry
+          </button>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="jsonLiveStatus" class="text-[11px] font-mono text-emerald-400">● Valid JSON</span>
+          <button id="formatJsonBtn" class="text-xs font-medium text-zinc-400 hover:text-white transition">Format</button>
+        </div>
+      </div>
+
+      <!-- Code Editor Textarea -->
+      <div class="flex-1 p-4 bg-[#09090b] overflow-hidden flex flex-col min-h-[290px]">
+        <textarea
+          id="jsonTextarea"
+          spellcheck="false"
+          class="json-editor flex-1 w-full p-4 rounded-xl bg-[#0e0e11] border border-white/10 text-xs sm:text-[13px] font-mono text-cyan-200 leading-relaxed focus:outline-none focus:border-indigo-500/70 resize-none"
+        ></textarea>
+        <div id="jsonErrorBox" class="hidden mt-3 px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 font-mono"></div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-white/10 bg-[#111114] flex flex-wrap items-center justify-between gap-3">
+        <button id="modalResetBtn" class="text-xs font-medium text-zinc-400 hover:text-rose-400 transition">
+          Reset to Defaults
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="cancelJsonBtn" class="px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold text-zinc-200 transition">
+            Cancel
+          </button>
+          <button id="saveJsonBtn" class="px-5 py-2 rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500 hover:opacity-90 text-xs font-semibold text-white transition shadow-lg shadow-indigo-500/20">
+            Save & Apply
+          </button>
+        </div>
       </div>
     </div>
   </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. OFFLINE PLAYABLE MINI-GAMES (Embedded via iframe srcdoc)
+     *************************************************************************/
+
+    const SNAKE_SRCDOC = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #09090b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100vh; overflow: hidden; user-select: none;
+  }
+  .hud { display: flex; gap: 28px; margin-bottom: 14px; font-weight: 600; font-size: 14px; color: #a1a1aa; }
+  .hud span { color: #22d3ee; font-weight: 800; font-variant-numeric: tabular-nums; }
+  canvas {
+    background: #111114; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.65), 0 0 40px rgba(34,211,238,0.08);
+    max-width: 92vw; max-height: 70vh;
+  }
+  .hint { margin-top: 12px; font-size: 12px; color: #71717a; }
+  button {
+    margin-top: 12px; padding: 8px 20px; border-radius: 999px; border: none;
+    background: linear-gradient(90deg, #6366f1, #22d3ee); color: #fff; font-weight: 700;
+    cursor: pointer; font-size: 13px; box-shadow: 0 8px 20px rgba(99,102,241,0.3);
+  }
+</style>
+</head>
+<body>
+  <div class="hud">Score <span id="score">0</span> &nbsp;&bull;&nbsp; Best <span id="best">0</span></div>
+  <canvas id="c" width="420" height="420"></canvas>
+  <div class="hint" id="msg">Arrow Keys or WASD to move</div>
+  <button id="restart" style="display:none">Play Again</button>
+<script>
+  const c = document.getElementById('c'), ctx = c.getContext('2d');
+  const scoreEl = document.getElementById('score'), bestEl = document.getElementById('best');
+  const msg = document.getElementById('msg'), btn = document.getElementById('restart');
+  const grid = 21, tiles = 20;
+  let snake, dir, nextDir, food, score, best = Number(localStorage.getItem('pg_snake_best')||0), dead = false, loop;
+  bestEl.textContent = best;
+
+  function init() {
+    snake = [{x:10,y:10},{x:9,y:10},{x:8,y:10}];
+    dir = {x:1,y:0}; nextDir = {x:1,y:0}; score = 0; dead = false;
+    scoreEl.textContent = 0; msg.textContent = 'Arrow Keys or WASD to move';
+    btn.style.display = 'none'; spawnFood();
+    clearInterval(loop); loop = setInterval(tick, 100); draw();
+  }
+  function spawnFood() {
+    do { food = { x: Math.floor(Math.random()*tiles), y: Math.floor(Math.random()*tiles) }; }
+    while (snake.some(s => s.x === food.x && s.y === food.y));
+  }
+  function tick() {
+    if (dead) return;
+    dir = nextDir;
+    const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+    if (head.x < 0 || head.y < 0 || head.x >= tiles || head.y >= tiles || snake.some(s => s.x === head.x && s.y === head.y)) {
+      dead = true; clearInterval(loop);
+      msg.textContent = 'Game Over — press Space to restart';
+      btn.style.display = 'inline-block'; return;
+    }
+    snake.unshift(head);
+    if (head.x === food.x && head.y === food.y) {
+      score += 10; scoreEl.textContent = score;
+      if (score > best) { best = score; bestEl.textContent = best; localStorage.setItem('pg_snake_best', best); }
+      spawnFood();
+    } else { snake.pop(); }
+    draw();
+  }
+  function draw() {
+    ctx.fillStyle = '#111114'; ctx.fillRect(0,0,c.width,c.height);
+    ctx.strokeStyle = 'rgba(255,255,255,0.03)'; ctx.lineWidth = 1;
+    for (let i=0;i<=tiles;i++) {
+      ctx.beginPath(); ctx.moveTo(i*grid,0); ctx.lineTo(i*grid,420); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0,i*grid); ctx.lineTo(420,i*grid); ctx.stroke();
+    }
+    // Food with subtle glow
+    ctx.save(); ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 12;
+    ctx.fillStyle = '#fb7185';
+    ctx.beginPath(); ctx.arc(food.x*grid+grid/2, food.y*grid+grid/2, 7.5, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+    // Snake
+    snake.forEach((s,i) => {
+      ctx.fillStyle = i === 0 ? '#22d3ee' : (i % 2 === 0 ? '#6366f1' : '#818cf8');
+      ctx.beginPath(); ctx.roundRect(s.x*grid+2, s.y*grid+2, grid-4, grid-4, 6); ctx.fill();
+    });
+  }
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (dead && k === ' ') { init(); return; }
+    if ((k==='arrowup'||k==='w') && dir.y!==1) nextDir={x:0,y:-1};
+    if ((k==='arrowdown'||k==='s') && dir.y!==-1) nextDir={x:0,y:1};
+    if ((k==='arrowleft'||k==='a') && dir.x!==1) nextDir={x:-1,y:0};
+    if ((k==='arrowright'||k==='d') && dir.x!==-1) nextDir={x:1,y:0};
+  });
+  btn.onclick = init; init();
+<\/script>
+</body>
+</html>`;
+
+    const PONG_SRCDOC = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #09090b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100vh; overflow: hidden; user-select: none;
+  }
+  canvas {
+    background: #111114; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.65); max-width: 94vw; cursor: none;
+  }
+  .hint { margin-top: 12px; font-size: 12px; color: #71717a; }
+</style>
+</head>
+<body>
+  <canvas id="c" width="660" height="400"></canvas>
+  <div class="hint">Move your mouse or use W / S keys to control the cyan paddle</div>
+<script>
+  const c = document.getElementById('c'), ctx = c.getContext('2d');
+  let p1 = 160, p2 = 160, ph = 84, pw = 10, s1 = 0, s2 = 0;
+  let bx = 330, by = 200, vx = 5.4, vy = 3.2;
+
+  function resetBall(dir) { bx = 330; by = 200; vx = 5.4 * dir; vy = (Math.random()*4 - 2) || 2.4; }
+
+  c.addEventListener('mousemove', e => {
+    const r = c.getBoundingClientRect();
+    const y = (e.clientY - r.top) * (c.height / r.height);
+    p1 = Math.max(0, Math.min(c.height - ph, y - ph/2));
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') p1 = Math.max(0, p1 - 26);
+    if (e.key === 'ArrowDown' || e.key.toLowerCase() === 's') p1 = Math.min(c.height - ph, p1 + 26);
+  });
+
+  function loop() {
+    bx += vx; by += vy;
+    if (by < 8 || by > c.height - 8) vy *= -1;
+    p2 += ((by - ph/2) - p2) * 0.088;
+    p2 = Math.max(0, Math.min(c.height - ph, p2));
+
+    if (bx - 8 < 28 && bx > 16 && by > p1 && by < p1 + ph) { vx = Math.abs(vx) * 1.04; vy += (by - (p1+ph/2)) * 0.075; }
+    if (bx + 8 > c.width - 28 && bx < c.width - 16 && by > p2 && by < p2 + ph) { vx = -Math.abs(vx) * 1.04; vy += (by - (p2+ph/2)) * 0.075; }
+    if (bx < 0) { s2++; resetBall(1); }
+    if (bx > c.width) { s1++; resetBall(-1); }
+
+    ctx.fillStyle = '#111114'; ctx.fillRect(0,0,c.width,c.height);
+    ctx.setLineDash([6,10]); ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(330,0); ctx.lineTo(330,400); ctx.stroke(); ctx.setLineDash([]);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.font = '800 44px Inter, system-ui';
+    ctx.fillText(s1, 255, 64); ctx.fillText(s2, 378, 64);
+
+    ctx.save(); ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 14;
+    ctx.fillStyle = '#22d3ee'; ctx.beginPath(); ctx.roundRect(18, p1, pw, ph, 5); ctx.fill(); ctx.restore();
+
+    ctx.save(); ctx.shadowColor = '#818cf8'; ctx.shadowBlur = 14;
+    ctx.fillStyle = '#818cf8'; ctx.beginPath(); ctx.roundRect(c.width-28, p2, pw, ph, 5); ctx.fill(); ctx.restore();
+
+    ctx.save(); ctx.shadowColor = '#fff'; ctx.shadowBlur = 12;
+    ctx.fillStyle = '#fafafa'; ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI*2); ctx.fill(); ctx.restore();
+
+    requestAnimationFrame(loop);
+  }
+  loop();
+<\/script>
+</body>
+</html>`;
+
+    const TICTACTOE_SRCDOC = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #09090b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100vh; user-select: none;
+  }
+  .scores { display: flex; gap: 16px; margin-bottom: 14px; font-size: 13px; font-weight: 600; }
+  .pill { padding: 6px 14px; border-radius: 999px; background: #111114; border: 1px solid rgba(255,255,255,0.08); }
+  .pill.x span { color: #22d3ee; } .pill.o span { color: #a78bfa; }
+  h2 { font-size: 16px; margin-bottom: 16px; color: #e4e4e7; font-weight: 600; }
+  .board {
+    display: grid; grid-template-columns: repeat(3, 96px); gap: 10px;
+    background: #111114; padding: 12px; border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 24px 48px rgba(0,0,0,0.6);
+  }
+  .cell {
+    width: 96px; height: 96px; background: #09090b; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.08); font-size: 44px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: transform 0.12s, background 0.15s, border-color 0.15s;
+  }
+  .cell:hover { background: #18181b; border-color: rgba(255,255,255,0.18); transform: scale(1.03); }
+  .cell.x { color: #22d3ee; } .cell.o { color: #a78bfa; }
+  .cell.win { background: rgba(99,102,241,0.2); border-color: #818cf8; }
+  button {
+    margin-top: 18px; padding: 9px 22px; border-radius: 999px; border: none;
+    background: linear-gradient(90deg, #6366f1, #22d3ee); color: white;
+    font-weight: 700; cursor: pointer; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+  <div class="scores">
+    <div class="pill x">Player X: <span id="sx">0</span></div>
+    <div class="pill o">Player O: <span id="so">0</span></div>
+  </div>
+  <h2 id="status">Player <span style="color:#22d3ee">X</span>'s Turn</h2>
+  <div class="board" id="board"></div>
+  <button id="reset">New Round</button>
+<script>
+  const boardEl = document.getElementById('board'), statusEl = document.getElementById('status');
+  const sxEl = document.getElementById('sx'), soEl = document.getElementById('so');
+  const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let state = Array(9).fill(''), turn = 'X', active = true, sx = 0, so = 0;
+
+  function render() {
+    boardEl.innerHTML = '';
+    state.forEach((v, i) => {
+      const d = document.createElement('div');
+      d.className = 'cell ' + (v ? v.toLowerCase() : '');
+      d.textContent = v;
+      d.onclick = () => play(i);
+      boardEl.appendChild(d);
+    });
+  }
+  function play(i) {
+    if (!active || state[i]) return;
+    state[i] = turn;
+    const winLine = wins.find(([a,b,c]) => state[a] && state[a]===state[b] && state[a]===state[c]);
+    render();
+    if (winLine) {
+      active = false;
+      if (turn === 'X') { sx++; sxEl.textContent = sx; } else { so++; soEl.textContent = so; }
+      winLine.forEach(idx => boardEl.children[idx].classList.add('win'));
+      statusEl.innerHTML = 'Player <span style="color:'+(turn==='X'?'#22d3ee':'#a78bfa')+'">'+turn+'</span> Wins!';
+      return;
+    }
+    if (!state.includes('')) { active = false; statusEl.textContent = "Draw!"; return; }
+    turn = turn === 'X' ? 'O' : 'X';
+    statusEl.innerHTML = 'Player <span style="color:'+(turn==='X'?'#22d3ee':'#a78bfa')+'">'+turn+"</span>'s Turn";
+  }
+  document.getElementById('reset').onclick = () => {
+    state = Array(9).fill(''); turn = 'X'; active = true;
+    statusEl.innerHTML = 'Player <span style="color:#22d3ee">X</span>\\'s Turn';
+    render();
+  };
+  render();
+<\/script>
+</body>
+</html>`;
+
+    const MEMORY_SRCDOC = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #09090b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100vh; user-select: none;
+  }
+  .hud { display: flex; gap: 18px; margin-bottom: 16px; font-weight: 600; font-size: 13px; color: #a1a1aa; }
+  .hud span { color: #22d3ee; font-variant-numeric: tabular-nums; }
+  .grid { display: grid; grid-template-columns: repeat(4, 78px); gap: 10px; }
+  .card {
+    width: 78px; height: 78px; border-radius: 16px; background: #111114;
+    border: 1px solid rgba(255,255,255,0.09); font-size: 28px; display: flex;
+    align-items: center; justify-content: center; cursor: pointer; color: #3f3f46;
+    transition: transform 0.14s, background 0.2s, border-color 0.2s;
+  }
+  .card:hover { transform: scale(1.04); border-color: rgba(99,102,241,0.5); }
+  .card.open { background: rgba(99,102,241,0.22); border-color: #818cf8; color: #fff; }
+  .card.matched { background: rgba(16,185,129,0.16); border-color: #34d399; color: #fff; cursor: default; }
+  button {
+    margin-top: 18px; padding: 9px 22px; border-radius: 999px; border: none;
+    background: linear-gradient(90deg, #6366f1, #22d3ee); color: #fff;
+    font-weight: 700; cursor: pointer; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+  <div class="hud">
+    <div>Moves <span id="moves">0</span></div>
+    <div>Pairs <span id="pairs">0</span>/8</div>
+    <div>Time <span id="timer">0s</span></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <button id="reset">Shuffle & Restart</button>
+<script>
+  const symbols = ['◆','▲','●','★','⚡','◈','✦','⬡'];
+  const grid = document.getElementById('grid'), movesEl = document.getElementById('moves');
+  const pairsEl = document.getElementById('pairs'), timerEl = document.getElementById('timer');
+  let deck = [], open = [], moves = 0, pairs = 0, lock = false, secs = 0, t = null;
+
+  function startTimer() {
+    clearInterval(t); secs = 0; timerEl.textContent = '0s';
+    t = setInterval(() => { secs++; timerEl.textContent = secs + 's'; }, 1000);
+  }
+  function init() {
+    deck = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+    open = []; moves = 0; pairs = 0; lock = false;
+    movesEl.textContent = 0; pairsEl.textContent = 0;
+    grid.innerHTML = ''; clearInterval(t); timerEl.textContent = '0s';
+    deck.forEach(sym => {
+      const d = document.createElement('div');
+      d.className = 'card'; d.textContent = '·';
+      d.onclick = () => flip(d, sym);
+      grid.appendChild(d);
+    });
+  }
+  function flip(el, sym) {
+    if (lock || el.classList.contains('open') || el.classList.contains('matched')) return;
+    if (moves === 0 && open.length === 0) startTimer();
+    el.classList.add('open'); el.textContent = sym; open.push({el, sym});
+    if (open.length === 2) {
+      moves++; movesEl.textContent = moves; lock = true;
+      const [a, b] = open;
+      if (a.sym === b.sym) {
+        a.el.classList.replace('open','matched'); b.el.classList.replace('open','matched');
+        pairs++; pairsEl.textContent = pairs; open = []; lock = false;
+        if (pairs === 8) clearInterval(t);
+      } else {
+        setTimeout(() => {
+          [a,b].forEach(x => { x.el.classList.remove('open'); x.el.textContent = '·'; });
+          open = []; lock = false;
+        }, 580);
+      }
+    }
+  }
+  document.getElementById('reset').onclick = init; init();
+<\/script>
+</body>
+</html>`;
+
+    /*************************************************************************
+     * 2. DEFAULT games.json REGISTRY
+     *************************************************************************/
+    const DEFAULT_GAMES = [
+      {
+        id: 'neon-snake',
+        title: 'Neon Snake',
+        category: 'Arcade',
+        description: 'Classic grid snake with cyan-indigo glow, smooth controls, and saved high scores.',
+        accent: 'from-cyan-500/30 via-indigo-500/20 to-zinc-900',
+        badgeColor: 'text-cyan-300',
+        icon: 'snake',
+        srcdoc: SNAKE_SRCDOC
+      },
+      {
+        id: 'cyber-pong',
+        title: 'Cyber Pong',
+        category: 'Action',
+        description: 'Fast-paced paddle showdown against an adaptive AI opponent with smooth neon trails.',
+        accent: 'from-indigo-500/30 via-violet-500/20 to-zinc-900',
+        badgeColor: 'text-indigo-300',
+        icon: 'pong',
+        srcdoc: PONG_SRCDOC
+      },
+      {
+        id: 'tic-tac-toe',
+        title: 'Tic-Tac-Toe',
+        category: 'Classic',
+        description: 'Sleek dark-mode two-player duel with round score tracking and winning line highlights.',
+        accent: 'from-violet-500/30 via-fuchsia-500/20 to-zinc-900',
+        badgeColor: 'text-violet-300',
+        icon: 'grid',
+        srcdoc: TICTACTOE_SRCDOC
+      },
+      {
+        id: 'memory-match',
+        title: 'Memory Match',
+        category: 'Puzzle',
+        description: 'Match all 8 geometric pairs as quickly as possible with live move and time tracking.',
+        accent: 'from-emerald-500/25 via-cyan-500/20 to-zinc-900',
+        badgeColor: 'text-emerald-300',
+        icon: 'cards',
+        srcdoc: MEMORY_SRCDOC
+      }
+    ];
+
+    // Minimalist geometric SVG thumbnails for cards
+    const CARD_ICONS = {
+      snake: `<svg class="w-16 h-16 text-cyan-400 drop-shadow-[0_0_20px_rgba(34,211,238,0.45)]" viewBox="0 0 64 64" fill="none"><rect x="10" y="28" width="12" height="12" rx="3" fill="currentColor" opacity="0.45"/><rect x="24" y="28" width="12" height="12" rx="3" fill="currentColor" opacity="0.72"/><rect x="38" y="28" width="12" height="12" rx="3" fill="currentColor"/><rect x="38" y="14" width="12" height="12" rx="3" fill="#818cf8"/><circle cx="16" cy="18" r="5" fill="#fb7185"/></svg>`,
+      pong: `<svg class="w-16 h-16 text-indigo-400 drop-shadow-[0_0_20px_rgba(129,140,248,0.45)]" viewBox="0 0 64 64" fill="none"><rect x="10" y="18" width="6" height="28" rx="3" fill="#22d3ee"/><rect x="48" y="24" width="6" height="28" rx="3" fill="#818cf8"/><line x1="32" y1="8" x2="32" y2="56" stroke="white" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="4 5"/><circle cx="32" cy="28" r="5" fill="#fafafa"/></svg>`,
+      grid: `<svg class="w-16 h-16 text-violet-400 drop-shadow-[0_0_20px_rgba(167,139,250,0.45)]" viewBox="0 0 64 64" fill="none"><line x1="25" y1="12" x2="25" y2="52" stroke="white" stroke-opacity="0.2" stroke-width="2"/><line x1="39" y1="12" x2="39" y2="52" stroke="white" stroke-opacity="0.2" stroke-width="2"/><line x1="12" y1="25" x2="52" y2="25" stroke="white" stroke-opacity="0.2" stroke-width="2"/><line x1="12" y1="39" x2="52" y2="39" stroke="white" stroke-opacity="0.2" stroke-width="2"/><path d="M15 15L21 21M21 15L15 21" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" stroke="#a78bfa" stroke-width="2.5"/></svg>`,
+      cards: `<svg class="w-16 h-16 text-emerald-400 drop-shadow-[0_0_20px_rgba(52,211,153,0.4)]" viewBox="0 0 64 64" fill="none"><rect x="12" y="14" width="22" height="30" rx="5" transform="rotate(-10 12 14)" fill="#18181b" stroke="#6366f1" stroke-width="2"/><rect x="26" y="18" width="22" height="30" rx="5" transform="rotate(8 26 18)" fill="#111114" stroke="#22d3ee" stroke-width="2"/><path d="M36 28L39.5 34L36 40L32.5 34L36 28Z" fill="#22d3ee"/></svg>`,
+      default: `<svg class="w-14 h-14 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`
+    };
+
+    const STORAGE_KEY = 'proxy_games_json_v1';
+    const CATEGORIES = ['All', 'Arcade', 'Puzzle', 'Classic', 'Action'];
+
+    /*************************************************************************
+     * 3. STATE & DOM
+     *************************************************************************/
+    let games = loadGames();
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let activeGame = null;
+
+    const gamesGrid = document.getElementById('gamesGrid');
+    const emptyState = document.getElementById('emptyState');
+    const categoryBar = document.getElementById('categoryBar');
+    const gameCountLabel = document.getElementById('gameCountLabel');
+    const searchInput = document.getElementById('searchInput');
+    const searchInputMobile = document.getElementById('searchInputMobile');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const searchShortcutHint = document.getElementById('searchShortcutHint');
+
+    const gridView = document.getElementById('gridView');
+    const playerView = document.getElementById('playerView');
+    const playerStage = document.getElementById('playerStage');
+    const gameIframe = document.getElementById('gameIframe');
+    const playerTitle = document.getElementById('playerTitle');
+    const playerCategory = document.getElementById('playerCategory');
+    const playerDescription = document.getElementById('playerDescription');
+    const playerTypeBadge = document.getElementById('playerTypeBadge');
+    const playerIdBadge = document.getElementById('playerIdBadge');
+    const popoutGameBtn = document.getElementById('popoutGameBtn');
+
+    const jsonModal = document.getElementById('jsonModal');
+    const jsonTextarea = document.getElementById('jsonTextarea');
+    const jsonErrorBox = document.getElementById('jsonErrorBox');
+    const jsonLiveStatus = document.getElementById('jsonLiveStatus');
+
+    function loadGames() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (_) {}
+      return DEFAULT_GAMES;
+    }
+
+    function saveGames(list) {
+      games = list;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      document.getElementById('toastIcon').className = 'w-2 h-2 rounded-full ' + (type === 'error' ? 'bg-rose-400' : 'bg-emerald-400');
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    /*************************************************************************
+     * 4. RENDER CATEGORIES & GRID
+     *************************************************************************/
+    function renderCategories() {
+      categoryBar.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const active = activeCategory === cat;
+        const btn = document.createElement('button');
+        btn.className = active
+          ? 'px-4 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-md shadow-indigo-500/20 shrink-0 transition'
+          : 'px-4 py-1.5 rounded-full text-xs font-medium bg-[#111114] text-zinc-400 hover:text-white border border-white/[0.08] hover:border-white/20 shrink-0 transition';
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          renderCategories();
+          renderGrid();
+        };
+        categoryBar.appendChild(btn);
+      });
+    }
+
+    function renderGrid() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = games.filter(g => {
+        const okCat = activeCategory === 'All' || (g.category || '').toLowerCase() === activeCategory.toLowerCase();
+        const okQ = !q ||
+          (g.title || '').toLowerCase().includes(q) ||
+          (g.category || '').toLowerCase().includes(q) ||
+          (g.description || '').toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+
+      gameCountLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'game' : 'games'}`;
+      gamesGrid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        gamesGrid.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      emptyState.classList.remove('flex');
+      gamesGrid.classList.remove('hidden');
+
+      filtered.forEach(game => {
+        const card = document.createElement('article');
+        card.className = 'surface-card group rounded-2xl overflow-hidden flex flex-col cursor-pointer';
+        const isOffline = Boolean(game.srcdoc);
+        const accent = game.accent || 'from-indigo-500/25 via-cyan-500/15 to-zinc-900';
+        const iconSvg = CARD_ICONS[game.icon] || CARD_ICONS.default;
+
+        card.innerHTML = `
+          <!-- Geometric Banner Thumbnail -->
+          <div class="relative h-40 bg-gradient-to-br ${accent} flex items-center justify-center overflow-hidden border-b border-white/[0.06]">
+            <div class="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:16px_16px]"></div>
+            <div class="relative z-10 transform group-hover:scale-110 transition-transform duration-300">
+              ${iconSvg}
+            </div>
+            <!-- Top Badges -->
+            <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-[10px] font-semibold uppercase tracking-wider text-zinc-200">
+              ${escapeHtml(game.category || 'Arcade')}
+            </span>
+            <span class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-[10px] font-semibold ${isOffline ? 'text-emerald-400' : 'text-cyan-400'}">
+              ${isOffline ? 'Instant Play' : 'Embed'}
+            </span>
+            <!-- Hover Play Overlay -->
+            <div class="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center z-20">
+              <div class="w-12 h-12 rounded-full bg-white text-zinc-950 flex items-center justify-center shadow-xl transform scale-90 group-hover:scale-100 transition-transform duration-200">
+                <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Meta -->
+          <div class="p-4 flex-1 flex flex-col">
+            <h3 class="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors mb-1">${escapeHtml(game.title || 'Untitled')}</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed line-clamp-2 flex-1">
+              ${escapeHtml(game.description || 'Launch this iframe game instantly.')}
+            </p>
+          </div>
+        `;
+        card.onclick = () => launchGame(game);
+        gamesGrid.appendChild(card);
+      });
+    }
+
+    /*************************************************************************
+     * 5. PLAYER VIEW
+     *************************************************************************/
+    function launchGame(game) {
+      activeGame = game;
+      gridView.classList.add('hidden');
+      playerView.classList.remove('hidden');
+
+      playerTitle.textContent = game.title || 'Untitled';
+      playerCategory.textContent = game.category || 'Arcade';
+      playerDescription.textContent = game.description || '';
+      playerIdBadge.textContent = `id: ${game.id || 'game'}`;
+
+      const isOffline = Boolean(game.srcdoc);
+      playerTypeBadge.textContent = isOffline ? 'Instant Play' : 'External Embed';
+      playerTypeBadge.className = isOffline
+        ? 'px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-semibold text-emerald-400'
+        : 'px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/20 text-[10px] font-semibold text-cyan-400';
+
+      if (game.iframeUrl && !game.srcdoc) {
+        popoutGameBtn.classList.remove('hidden');
+        popoutGameBtn.classList.add('inline-flex');
+        popoutGameBtn.onclick = () => window.open(game.iframeUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        popoutGameBtn.classList.add('hidden');
+        popoutGameBtn.classList.remove('inline-flex');
+      }
+
+      loadIframe(game);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function loadIframe(game) {
+      gameIframe.removeAttribute('src');
+      gameIframe.removeAttribute('srcdoc');
+      if (game.srcdoc) {
+        gameIframe.srcdoc = game.srcdoc;
+      } else if (game.iframeUrl) {
+        gameIframe.src = game.iframeUrl;
+      }
+    }
+
+    function closePlayer() {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      activeGame = null;
+      gameIframe.removeAttribute('src');
+      gameIframe.removeAttribute('srcdoc');
+      playerView.classList.add('hidden');
+      gridView.classList.remove('hidden');
+    }
+
+    document.getElementById('backToGamesBtn').onclick = closePlayer;
+    document.getElementById('brandHomeBtn').onclick = () => {
+      if (!playerView.classList.contains('hidden')) closePlayer();
+    };
+    document.getElementById('reloadGameBtn').onclick = () => {
+      if (activeGame) { loadIframe(activeGame); showToast('Reloaded iframe'); }
+    };
+    document.getElementById('fullscreenBtn').onclick = () => {
+      if (!document.fullscreenElement) {
+        playerStage.requestFullscreen().catch(() => showToast('Fullscreen blocked by browser', 'error'));
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+
+    /*************************************************************************
+     * 6. SEARCH & KEYBOARD SHORTCUT (⌘K / Ctrl+K / '/')
+     *************************************************************************/
+    function handleSearch(val) {
+      searchQuery = val;
+      if (searchInput.value !== val) searchInput.value = val;
+      if (searchInputMobile.value !== val) searchInputMobile.value = val;
+      const hasVal = val.length > 0;
+      clearSearchBtn.classList.toggle('hidden', !hasVal);
+      searchShortcutHint.classList.toggle('hidden', hasVal);
+      if (!playerView.classList.contains('hidden')) closePlayer();
+      renderGrid();
+    }
+
+    searchInput.addEventListener('input', e => handleSearch(e.target.value));
+    searchInputMobile.addEventListener('input', e => handleSearch(e.target.value));
+    clearSearchBtn.onclick = () => handleSearch('');
+
+    document.getElementById('resetFiltersBtn').onclick = () => {
+      handleSearch('');
+      activeCategory = 'All';
+      renderCategories();
+      renderGrid();
+    };
+
+    window.addEventListener('keydown', e => {
+      const inInput = ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === '/' && !inInput && jsonModal.classList.contains('hidden')) {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === 'Escape' && !jsonModal.classList.contains('hidden')) {
+        closeJsonModal();
+      }
+    });
+
+    /*************************************************************************
+     * 7. MANAGE games.json MODAL
+     *************************************************************************/
+    function validateLiveJson() {
+      try {
+        const parsed = JSON.parse(jsonTextarea.value);
+        if (!Array.isArray(parsed)) throw new Error('Root must be an array [ ... ].');
+        jsonLiveStatus.textContent = `● Valid (${parsed.length} games)`;
+        jsonLiveStatus.className = 'text-[11px] font-mono text-emerald-400';
+        jsonErrorBox.classList.add('hidden');
+        return true;
+      } catch (err) {
+        jsonLiveStatus.textContent = '● Invalid JSON';
+        jsonLiveStatus.className = 'text-[11px] font-mono text-rose-400';
+        return false;
+      }
+    }
+
+    function openJsonModal() {
+      jsonTextarea.value = JSON.stringify(games, null, 2);
+      validateLiveJson();
+      jsonModal.classList.remove('hidden');
+      jsonModal.classList.add('flex');
+    }
+
+    function closeJsonModal() {
+      jsonModal.classList.add('hidden');
+      jsonModal.classList.remove('flex');
+    }
+
+    jsonTextarea.addEventListener('input', validateLiveJson);
+    document.getElementById('openJsonBtn').onclick = openJsonModal;
+    document.getElementById('quickAddJsonBtn').onclick = openJsonModal;
+    document.getElementById('footerJsonBtn').onclick = openJsonModal;
+    document.getElementById('closeJsonModalBtn').onclick = closeJsonModal;
+    document.getElementById('cancelJsonBtn').onclick = closeJsonModal;
+    jsonModal.addEventListener('click', e => { if (e.target === jsonModal) closeJsonModal(); });
+
+    document.getElementById('saveJsonBtn').onclick = () => {
+      try {
+        const parsed = JSON.parse(jsonTextarea.value);
+        if (!Array.isArray(parsed)) throw new Error('Root JSON must be an array [ ... ]');
+        saveGames(parsed);
+        renderGrid();
+        closeJsonModal();
+        showToast(`Saved ${parsed.length} games`);
+      } catch (err) {
+        jsonErrorBox.textContent = 'Error: ' + err.message;
+        jsonErrorBox.classList.remove('hidden');
+      }
+    };
+
+    document.getElementById('formatJsonBtn').onclick = () => {
+      try {
+        jsonTextarea.value = JSON.stringify(JSON.parse(jsonTextarea.value), null, 2);
+        validateLiveJson();
+      } catch (err) {
+        jsonErrorBox.textContent = 'Cannot format: ' + err.message;
+        jsonErrorBox.classList.remove('hidden');
+      }
+    };
+
+    document.getElementById('insertTemplateBtn').onclick = () => {
+      try {
+        const parsed = JSON.parse(jsonTextarea.value);
+        if (!Array.isArray(parsed)) throw new Error('Root must be an array.');
+        parsed.push({
+          id: 'embed-' + Math.floor(Math.random() * 900 + 100),
+          title: 'Custom Embed Game',
+          category: 'Arcade',
+          description: 'Replace iframeUrl with any embeddable HTML5 game URL.',
+          accent: 'from-fuchsia-500/25 via-indigo-500/20 to-zinc-900',
+          icon: 'default',
+          iframeUrl: 'https://example.com'
+        });
+        jsonTextarea.value = JSON.stringify(parsed, null, 2);
+        jsonTextarea.scrollTop = jsonTextarea.scrollHeight;
+        validateLiveJson();
+        showToast('Template added — update iframeUrl & save');
+      } catch (err) {
+        jsonErrorBox.textContent = 'Fix JSON first: ' + err.message;
+        jsonErrorBox.classList.remove('hidden');
+      }
+    };
+
+    document.getElementById('downloadJsonBtn').onclick = () => {
+      const blob = new Blob([jsonTextarea.value], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'games.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded games.json');
+    };
+
+    document.getElementById('uploadJsonInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        jsonTextarea.value = ev.target.result;
+        validateLiveJson();
+        showToast(`Loaded ${file.name}`);
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    function resetToDefaults() {
+      localStorage.removeItem(STORAGE_KEY);
+      games = DEFAULT_GAMES;
+      if (!playerView.classList.contains('hidden')) closePlayer();
+      if (!jsonModal.classList.contains('hidden')) {
+        jsonTextarea.value = JSON.stringify(games, null, 2);
+        validateLiveJson();
+      }
+      renderGrid();
+      showToast('Restored default library');
+    }
+
+    document.getElementById('footerResetBtn').onclick = resetToDefaults;
+    document.getElementById('modalResetBtn').onclick = resetToDefaults;
+
+    // Boot
+    renderCategories();
+    renderGrid();
+  </script>
 </body>
 </html>
