@@ -117,32 +117,13 @@
   <header class="glass-nav sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="h-16 flex items-center justify-between gap-4">
-        <!-- Brand Mark: Proxy Games -->
-        <button id="brandHomeBtn" class="flex items-center gap-3 group focus:outline-none shrink-0">
-          <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 p-[1px] shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-            <div class="w-full h-full rounded-[11px] bg-[#09090b] flex items-center justify-center">
-              <!-- Minimalist Geometric Shield + Play Prism SVG -->
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 2.5L20.5 7.25V16.75L12 21.5L3.5 16.75V7.25L12 2.5Z" stroke="url(#pgGrad)" stroke-width="1.8" stroke-linejoin="round"/>
-                <path d="M10.25 8.8L15.75 12L10.25 15.2V8.8Z" fill="url(#pgGrad)"/>
-                <defs>
-                  <linearGradient id="pgGrad" x1="3.5" y1="2.5" x2="20.5" y2="21.5" gradientUnits="userSpaceOnUse">
-                    <stop stop-color="#818cf8"/>
-                    <stop offset="1" stop-color="#22d3ee"/>
-                  </linearGradient>
-                </defs>
-              </svg>
-            </div>
-          </div>
-          <div class="flex flex-col items-start">
-            <div class="flex items-center gap-2">
-              <span class="text-base font-bold tracking-tight text-white">Proxy<span class="bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">Games</span></span>
-              <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[10px] font-semibold text-emerald-400 leading-none">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 status-dot"></span>
-                Ready
-              </span>
-            </div>
-          </div>
+        <!-- Brand Mark: Proxy Games (Typography Only) -->
+        <button id="brandHomeBtn" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+          <span class="text-lg font-extrabold tracking-tight text-white">Proxy<span class="bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">Games</span></span>
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[10px] font-semibold text-emerald-400 leading-none">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 status-dot"></span>
+            Ready
+          </span>
         </button>
 
         <!-- Pill Search Bar -->
@@ -238,17 +219,22 @@
       </div>
 
       <!-- Empty State -->
-      <div id="emptyState" class="hidden flex-col items-center justify-center text-center py-24 px-4 rounded-3xl bg-[#111114]/60 border border-dashed border-white/10">
+      <div id="emptyState" class="hidden flex-col items-center justify-center text-center py-24 px-4 rounded-3xl bg-[#111114]/60 border border-dashed border-[#27272a]">
         <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-4">
           <svg class="w-7 h-7 text-zinc-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
           </svg>
         </div>
-        <h3 class="text-base font-semibold text-white mb-1">No games match your filter</h3>
-        <p class="text-sm text-zinc-400 max-w-xs mb-5">Try another search term or add a new iframe entry in the JSON manager.</p>
-        <button id="resetFiltersBtn" class="px-4 py-2 rounded-full bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold transition">
-          Reset Filters
-        </button>
+        <h3 id="emptyStateTitle" class="text-base font-semibold text-white mb-1">Your library is empty</h3>
+        <p id="emptyStateDesc" class="text-sm text-zinc-400 max-w-sm mb-5">Open the <code class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-cyan-300 font-mono text-xs">games.json</code> Manager to add iframe embeds or upload a local JSON file.</p>
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button id="emptyOpenJsonBtn" class="px-4 py-2 rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500 hover:opacity-90 text-xs font-semibold text-white transition shadow-lg shadow-indigo-500/20">
+            Open games.json Manager
+          </button>
+          <button id="resetFiltersBtn" class="hidden px-4 py-2 rounded-full bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold transition">
+            Reset Filters
+          </button>
+        </div>
       </div>
     </section>
 
@@ -396,7 +382,7 @@
       <!-- Modal Footer -->
       <div class="px-5 py-3.5 border-t border-white/10 bg-[#111114] flex flex-wrap items-center justify-between gap-3">
         <button id="modalResetBtn" class="text-xs font-medium text-zinc-400 hover:text-rose-400 transition">
-          Reset to Defaults
+          Clear Library
         </button>
         <div class="flex items-center gap-2 ml-auto">
           <button id="cancelJsonBtn" class="px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold text-zinc-200 transition">
@@ -413,410 +399,20 @@
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     /*************************************************************************
-     * 1. OFFLINE PLAYABLE MINI-GAMES (Embedded via iframe srcdoc)
+     * 1. DEFAULT games.json REGISTRY (Empty by default)
      *************************************************************************/
-
-    const SNAKE_SRCDOC = `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8" />
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: #09090b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    height: 100vh; overflow: hidden; user-select: none;
-  }
-  .hud { display: flex; gap: 28px; margin-bottom: 14px; font-weight: 600; font-size: 14px; color: #a1a1aa; }
-  .hud span { color: #22d3ee; font-weight: 800; font-variant-numeric: tabular-nums; }
-  canvas {
-    background: #111114; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
-    box-shadow: 0 24px 48px rgba(0,0,0,0.65), 0 0 40px rgba(34,211,238,0.08);
-    max-width: 92vw; max-height: 70vh;
-  }
-  .hint { margin-top: 12px; font-size: 12px; color: #71717a; }
-  button {
-    margin-top: 12px; padding: 8px 20px; border-radius: 999px; border: none;
-    background: linear-gradient(90deg, #6366f1, #22d3ee); color: #fff; font-weight: 700;
-    cursor: pointer; font-size: 13px; box-shadow: 0 8px 20px rgba(99,102,241,0.3);
-  }
-</style>
-</head>
-<body>
-  <div class="hud">Score <span id="score">0</span> &nbsp;&bull;&nbsp; Best <span id="best">0</span></div>
-  <canvas id="c" width="420" height="420"></canvas>
-  <div class="hint" id="msg">Arrow Keys or WASD to move</div>
-  <button id="restart" style="display:none">Play Again</button>
-<script>
-  const c = document.getElementById('c'), ctx = c.getContext('2d');
-  const scoreEl = document.getElementById('score'), bestEl = document.getElementById('best');
-  const msg = document.getElementById('msg'), btn = document.getElementById('restart');
-  const grid = 21, tiles = 20;
-  let snake, dir, nextDir, food, score, best = Number(localStorage.getItem('pg_snake_best')||0), dead = false, loop;
-  bestEl.textContent = best;
-
-  function init() {
-    snake = [{x:10,y:10},{x:9,y:10},{x:8,y:10}];
-    dir = {x:1,y:0}; nextDir = {x:1,y:0}; score = 0; dead = false;
-    scoreEl.textContent = 0; msg.textContent = 'Arrow Keys or WASD to move';
-    btn.style.display = 'none'; spawnFood();
-    clearInterval(loop); loop = setInterval(tick, 100); draw();
-  }
-  function spawnFood() {
-    do { food = { x: Math.floor(Math.random()*tiles), y: Math.floor(Math.random()*tiles) }; }
-    while (snake.some(s => s.x === food.x && s.y === food.y));
-  }
-  function tick() {
-    if (dead) return;
-    dir = nextDir;
-    const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-    if (head.x < 0 || head.y < 0 || head.x >= tiles || head.y >= tiles || snake.some(s => s.x === head.x && s.y === head.y)) {
-      dead = true; clearInterval(loop);
-      msg.textContent = 'Game Over — press Space to restart';
-      btn.style.display = 'inline-block'; return;
-    }
-    snake.unshift(head);
-    if (head.x === food.x && head.y === food.y) {
-      score += 10; scoreEl.textContent = score;
-      if (score > best) { best = score; bestEl.textContent = best; localStorage.setItem('pg_snake_best', best); }
-      spawnFood();
-    } else { snake.pop(); }
-    draw();
-  }
-  function draw() {
-    ctx.fillStyle = '#111114'; ctx.fillRect(0,0,c.width,c.height);
-    ctx.strokeStyle = 'rgba(255,255,255,0.03)'; ctx.lineWidth = 1;
-    for (let i=0;i<=tiles;i++) {
-      ctx.beginPath(); ctx.moveTo(i*grid,0); ctx.lineTo(i*grid,420); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0,i*grid); ctx.lineTo(420,i*grid); ctx.stroke();
-    }
-    // Food with subtle glow
-    ctx.save(); ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 12;
-    ctx.fillStyle = '#fb7185';
-    ctx.beginPath(); ctx.arc(food.x*grid+grid/2, food.y*grid+grid/2, 7.5, 0, Math.PI*2); ctx.fill();
-    ctx.restore();
-    // Snake
-    snake.forEach((s,i) => {
-      ctx.fillStyle = i === 0 ? '#22d3ee' : (i % 2 === 0 ? '#6366f1' : '#818cf8');
-      ctx.beginPath(); ctx.roundRect(s.x*grid+2, s.y*grid+2, grid-4, grid-4, 6); ctx.fill();
-    });
-  }
-  window.addEventListener('keydown', e => {
-    const k = e.key.toLowerCase();
-    if (dead && k === ' ') { init(); return; }
-    if ((k==='arrowup'||k==='w') && dir.y!==1) nextDir={x:0,y:-1};
-    if ((k==='arrowdown'||k==='s') && dir.y!==-1) nextDir={x:0,y:1};
-    if ((k==='arrowleft'||k==='a') && dir.x!==1) nextDir={x:-1,y:0};
-    if ((k==='arrowright'||k==='d') && dir.x!==-1) nextDir={x:1,y:0};
-  });
-  btn.onclick = init; init();
-<\/script>
-</body>
-</html>`;
-
-    const PONG_SRCDOC = `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8" />
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: #09090b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    height: 100vh; overflow: hidden; user-select: none;
-  }
-  canvas {
-    background: #111114; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
-    box-shadow: 0 24px 48px rgba(0,0,0,0.65); max-width: 94vw; cursor: none;
-  }
-  .hint { margin-top: 12px; font-size: 12px; color: #71717a; }
-</style>
-</head>
-<body>
-  <canvas id="c" width="660" height="400"></canvas>
-  <div class="hint">Move your mouse or use W / S keys to control the cyan paddle</div>
-<script>
-  const c = document.getElementById('c'), ctx = c.getContext('2d');
-  let p1 = 160, p2 = 160, ph = 84, pw = 10, s1 = 0, s2 = 0;
-  let bx = 330, by = 200, vx = 5.4, vy = 3.2;
-
-  function resetBall(dir) { bx = 330; by = 200; vx = 5.4 * dir; vy = (Math.random()*4 - 2) || 2.4; }
-
-  c.addEventListener('mousemove', e => {
-    const r = c.getBoundingClientRect();
-    const y = (e.clientY - r.top) * (c.height / r.height);
-    p1 = Math.max(0, Math.min(c.height - ph, y - ph/2));
-  });
-  window.addEventListener('keydown', e => {
-    if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') p1 = Math.max(0, p1 - 26);
-    if (e.key === 'ArrowDown' || e.key.toLowerCase() === 's') p1 = Math.min(c.height - ph, p1 + 26);
-  });
-
-  function loop() {
-    bx += vx; by += vy;
-    if (by < 8 || by > c.height - 8) vy *= -1;
-    p2 += ((by - ph/2) - p2) * 0.088;
-    p2 = Math.max(0, Math.min(c.height - ph, p2));
-
-    if (bx - 8 < 28 && bx > 16 && by > p1 && by < p1 + ph) { vx = Math.abs(vx) * 1.04; vy += (by - (p1+ph/2)) * 0.075; }
-    if (bx + 8 > c.width - 28 && bx < c.width - 16 && by > p2 && by < p2 + ph) { vx = -Math.abs(vx) * 1.04; vy += (by - (p2+ph/2)) * 0.075; }
-    if (bx < 0) { s2++; resetBall(1); }
-    if (bx > c.width) { s1++; resetBall(-1); }
-
-    ctx.fillStyle = '#111114'; ctx.fillRect(0,0,c.width,c.height);
-    ctx.setLineDash([6,10]); ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(330,0); ctx.lineTo(330,400); ctx.stroke(); ctx.setLineDash([]);
-
-    ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.font = '800 44px Inter, system-ui';
-    ctx.fillText(s1, 255, 64); ctx.fillText(s2, 378, 64);
-
-    ctx.save(); ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 14;
-    ctx.fillStyle = '#22d3ee'; ctx.beginPath(); ctx.roundRect(18, p1, pw, ph, 5); ctx.fill(); ctx.restore();
-
-    ctx.save(); ctx.shadowColor = '#818cf8'; ctx.shadowBlur = 14;
-    ctx.fillStyle = '#818cf8'; ctx.beginPath(); ctx.roundRect(c.width-28, p2, pw, ph, 5); ctx.fill(); ctx.restore();
-
-    ctx.save(); ctx.shadowColor = '#fff'; ctx.shadowBlur = 12;
-    ctx.fillStyle = '#fafafa'; ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI*2); ctx.fill(); ctx.restore();
-
-    requestAnimationFrame(loop);
-  }
-  loop();
-<\/script>
-</body>
-</html>`;
-
-    const TICTACTOE_SRCDOC = `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8" />
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: #09090b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    height: 100vh; user-select: none;
-  }
-  .scores { display: flex; gap: 16px; margin-bottom: 14px; font-size: 13px; font-weight: 600; }
-  .pill { padding: 6px 14px; border-radius: 999px; background: #111114; border: 1px solid rgba(255,255,255,0.08); }
-  .pill.x span { color: #22d3ee; } .pill.o span { color: #a78bfa; }
-  h2 { font-size: 16px; margin-bottom: 16px; color: #e4e4e7; font-weight: 600; }
-  .board {
-    display: grid; grid-template-columns: repeat(3, 96px); gap: 10px;
-    background: #111114; padding: 12px; border-radius: 20px;
-    border: 1px solid rgba(255,255,255,0.08);
-    box-shadow: 0 24px 48px rgba(0,0,0,0.6);
-  }
-  .cell {
-    width: 96px; height: 96px; background: #09090b; border-radius: 14px;
-    border: 1px solid rgba(255,255,255,0.08); font-size: 44px; font-weight: 800;
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
-    transition: transform 0.12s, background 0.15s, border-color 0.15s;
-  }
-  .cell:hover { background: #18181b; border-color: rgba(255,255,255,0.18); transform: scale(1.03); }
-  .cell.x { color: #22d3ee; } .cell.o { color: #a78bfa; }
-  .cell.win { background: rgba(99,102,241,0.2); border-color: #818cf8; }
-  button {
-    margin-top: 18px; padding: 9px 22px; border-radius: 999px; border: none;
-    background: linear-gradient(90deg, #6366f1, #22d3ee); color: white;
-    font-weight: 700; cursor: pointer; font-size: 13px;
-  }
-</style>
-</head>
-<body>
-  <div class="scores">
-    <div class="pill x">Player X: <span id="sx">0</span></div>
-    <div class="pill o">Player O: <span id="so">0</span></div>
-  </div>
-  <h2 id="status">Player <span style="color:#22d3ee">X</span>'s Turn</h2>
-  <div class="board" id="board"></div>
-  <button id="reset">New Round</button>
-<script>
-  const boardEl = document.getElementById('board'), statusEl = document.getElementById('status');
-  const sxEl = document.getElementById('sx'), soEl = document.getElementById('so');
-  const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  let state = Array(9).fill(''), turn = 'X', active = true, sx = 0, so = 0;
-
-  function render() {
-    boardEl.innerHTML = '';
-    state.forEach((v, i) => {
-      const d = document.createElement('div');
-      d.className = 'cell ' + (v ? v.toLowerCase() : '');
-      d.textContent = v;
-      d.onclick = () => play(i);
-      boardEl.appendChild(d);
-    });
-  }
-  function play(i) {
-    if (!active || state[i]) return;
-    state[i] = turn;
-    const winLine = wins.find(([a,b,c]) => state[a] && state[a]===state[b] && state[a]===state[c]);
-    render();
-    if (winLine) {
-      active = false;
-      if (turn === 'X') { sx++; sxEl.textContent = sx; } else { so++; soEl.textContent = so; }
-      winLine.forEach(idx => boardEl.children[idx].classList.add('win'));
-      statusEl.innerHTML = 'Player <span style="color:'+(turn==='X'?'#22d3ee':'#a78bfa')+'">'+turn+'</span> Wins!';
-      return;
-    }
-    if (!state.includes('')) { active = false; statusEl.textContent = "Draw!"; return; }
-    turn = turn === 'X' ? 'O' : 'X';
-    statusEl.innerHTML = 'Player <span style="color:'+(turn==='X'?'#22d3ee':'#a78bfa')+'">'+turn+"</span>'s Turn";
-  }
-  document.getElementById('reset').onclick = () => {
-    state = Array(9).fill(''); turn = 'X'; active = true;
-    statusEl.innerHTML = 'Player <span style="color:#22d3ee">X</span>\\'s Turn';
-    render();
-  };
-  render();
-<\/script>
-</body>
-</html>`;
-
-    const MEMORY_SRCDOC = `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8" />
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: #09090b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    height: 100vh; user-select: none;
-  }
-  .hud { display: flex; gap: 18px; margin-bottom: 16px; font-weight: 600; font-size: 13px; color: #a1a1aa; }
-  .hud span { color: #22d3ee; font-variant-numeric: tabular-nums; }
-  .grid { display: grid; grid-template-columns: repeat(4, 78px); gap: 10px; }
-  .card {
-    width: 78px; height: 78px; border-radius: 16px; background: #111114;
-    border: 1px solid rgba(255,255,255,0.09); font-size: 28px; display: flex;
-    align-items: center; justify-content: center; cursor: pointer; color: #3f3f46;
-    transition: transform 0.14s, background 0.2s, border-color 0.2s;
-  }
-  .card:hover { transform: scale(1.04); border-color: rgba(99,102,241,0.5); }
-  .card.open { background: rgba(99,102,241,0.22); border-color: #818cf8; color: #fff; }
-  .card.matched { background: rgba(16,185,129,0.16); border-color: #34d399; color: #fff; cursor: default; }
-  button {
-    margin-top: 18px; padding: 9px 22px; border-radius: 999px; border: none;
-    background: linear-gradient(90deg, #6366f1, #22d3ee); color: #fff;
-    font-weight: 700; cursor: pointer; font-size: 13px;
-  }
-</style>
-</head>
-<body>
-  <div class="hud">
-    <div>Moves <span id="moves">0</span></div>
-    <div>Pairs <span id="pairs">0</span>/8</div>
-    <div>Time <span id="timer">0s</span></div>
-  </div>
-  <div class="grid" id="grid"></div>
-  <button id="reset">Shuffle & Restart</button>
-<script>
-  const symbols = ['◆','▲','●','★','⚡','◈','✦','⬡'];
-  const grid = document.getElementById('grid'), movesEl = document.getElementById('moves');
-  const pairsEl = document.getElementById('pairs'), timerEl = document.getElementById('timer');
-  let deck = [], open = [], moves = 0, pairs = 0, lock = false, secs = 0, t = null;
-
-  function startTimer() {
-    clearInterval(t); secs = 0; timerEl.textContent = '0s';
-    t = setInterval(() => { secs++; timerEl.textContent = secs + 's'; }, 1000);
-  }
-  function init() {
-    deck = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
-    open = []; moves = 0; pairs = 0; lock = false;
-    movesEl.textContent = 0; pairsEl.textContent = 0;
-    grid.innerHTML = ''; clearInterval(t); timerEl.textContent = '0s';
-    deck.forEach(sym => {
-      const d = document.createElement('div');
-      d.className = 'card'; d.textContent = '·';
-      d.onclick = () => flip(d, sym);
-      grid.appendChild(d);
-    });
-  }
-  function flip(el, sym) {
-    if (lock || el.classList.contains('open') || el.classList.contains('matched')) return;
-    if (moves === 0 && open.length === 0) startTimer();
-    el.classList.add('open'); el.textContent = sym; open.push({el, sym});
-    if (open.length === 2) {
-      moves++; movesEl.textContent = moves; lock = true;
-      const [a, b] = open;
-      if (a.sym === b.sym) {
-        a.el.classList.replace('open','matched'); b.el.classList.replace('open','matched');
-        pairs++; pairsEl.textContent = pairs; open = []; lock = false;
-        if (pairs === 8) clearInterval(t);
-      } else {
-        setTimeout(() => {
-          [a,b].forEach(x => { x.el.classList.remove('open'); x.el.textContent = '·'; });
-          open = []; lock = false;
-        }, 580);
-      }
-    }
-  }
-  document.getElementById('reset').onclick = init; init();
-<\/script>
-</body>
-</html>`;
-
-    /*************************************************************************
-     * 2. DEFAULT games.json REGISTRY
-     *************************************************************************/
-    const DEFAULT_GAMES = [
-      {
-        id: 'neon-snake',
-        title: 'Neon Snake',
-        category: 'Arcade',
-        description: 'Classic grid snake with cyan-indigo glow, smooth controls, and saved high scores.',
-        accent: 'from-cyan-500/30 via-indigo-500/20 to-zinc-900',
-        badgeColor: 'text-cyan-300',
-        icon: 'snake',
-        srcdoc: SNAKE_SRCDOC
-      },
-      {
-        id: 'cyber-pong',
-        title: 'Cyber Pong',
-        category: 'Action',
-        description: 'Fast-paced paddle showdown against an adaptive AI opponent with smooth neon trails.',
-        accent: 'from-indigo-500/30 via-violet-500/20 to-zinc-900',
-        badgeColor: 'text-indigo-300',
-        icon: 'pong',
-        srcdoc: PONG_SRCDOC
-      },
-      {
-        id: 'tic-tac-toe',
-        title: 'Tic-Tac-Toe',
-        category: 'Classic',
-        description: 'Sleek dark-mode two-player duel with round score tracking and winning line highlights.',
-        accent: 'from-violet-500/30 via-fuchsia-500/20 to-zinc-900',
-        badgeColor: 'text-violet-300',
-        icon: 'grid',
-        srcdoc: TICTACTOE_SRCDOC
-      },
-      {
-        id: 'memory-match',
-        title: 'Memory Match',
-        category: 'Puzzle',
-        description: 'Match all 8 geometric pairs as quickly as possible with live move and time tracking.',
-        accent: 'from-emerald-500/25 via-cyan-500/20 to-zinc-900',
-        badgeColor: 'text-emerald-300',
-        icon: 'cards',
-        srcdoc: MEMORY_SRCDOC
-      }
-    ];
+    const DEFAULT_GAMES = [];
 
     // Minimalist geometric SVG thumbnails for cards
     const CARD_ICONS = {
-      snake: `<svg class="w-16 h-16 text-cyan-400 drop-shadow-[0_0_20px_rgba(34,211,238,0.45)]" viewBox="0 0 64 64" fill="none"><rect x="10" y="28" width="12" height="12" rx="3" fill="currentColor" opacity="0.45"/><rect x="24" y="28" width="12" height="12" rx="3" fill="currentColor" opacity="0.72"/><rect x="38" y="28" width="12" height="12" rx="3" fill="currentColor"/><rect x="38" y="14" width="12" height="12" rx="3" fill="#818cf8"/><circle cx="16" cy="18" r="5" fill="#fb7185"/></svg>`,
-      pong: `<svg class="w-16 h-16 text-indigo-400 drop-shadow-[0_0_20px_rgba(129,140,248,0.45)]" viewBox="0 0 64 64" fill="none"><rect x="10" y="18" width="6" height="28" rx="3" fill="#22d3ee"/><rect x="48" y="24" width="6" height="28" rx="3" fill="#818cf8"/><line x1="32" y1="8" x2="32" y2="56" stroke="white" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="4 5"/><circle cx="32" cy="28" r="5" fill="#fafafa"/></svg>`,
-      grid: `<svg class="w-16 h-16 text-violet-400 drop-shadow-[0_0_20px_rgba(167,139,250,0.45)]" viewBox="0 0 64 64" fill="none"><line x1="25" y1="12" x2="25" y2="52" stroke="white" stroke-opacity="0.2" stroke-width="2"/><line x1="39" y1="12" x2="39" y2="52" stroke="white" stroke-opacity="0.2" stroke-width="2"/><line x1="12" y1="25" x2="52" y2="25" stroke="white" stroke-opacity="0.2" stroke-width="2"/><line x1="12" y1="39" x2="52" y2="39" stroke="white" stroke-opacity="0.2" stroke-width="2"/><path d="M15 15L21 21M21 15L15 21" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" stroke="#a78bfa" stroke-width="2.5"/></svg>`,
-      cards: `<svg class="w-16 h-16 text-emerald-400 drop-shadow-[0_0_20px_rgba(52,211,153,0.4)]" viewBox="0 0 64 64" fill="none"><rect x="12" y="14" width="22" height="30" rx="5" transform="rotate(-10 12 14)" fill="#18181b" stroke="#6366f1" stroke-width="2"/><rect x="26" y="18" width="22" height="30" rx="5" transform="rotate(8 26 18)" fill="#111114" stroke="#22d3ee" stroke-width="2"/><path d="M36 28L39.5 34L36 40L32.5 34L36 28Z" fill="#22d3ee"/></svg>`,
       default: `<svg class="w-14 h-14 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`
     };
 
-    const STORAGE_KEY = 'proxy_games_json_v1';
+    const STORAGE_KEY = 'proxy_games_json_v2';
     const CATEGORIES = ['All', 'Arcade', 'Puzzle', 'Classic', 'Action'];
 
     /*************************************************************************
-     * 3. STATE & DOM
+     * 2. STATE & DOM
      *************************************************************************/
     let games = loadGames();
     let activeCategory = 'All';
@@ -825,6 +421,9 @@
 
     const gamesGrid = document.getElementById('gamesGrid');
     const emptyState = document.getElementById('emptyState');
+    const emptyStateTitle = document.getElementById('emptyStateTitle');
+    const emptyStateDesc = document.getElementById('emptyStateDesc');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
     const categoryBar = document.getElementById('categoryBar');
     const gameCountLabel = document.getElementById('gameCountLabel');
     const searchInput = document.getElementById('searchInput');
@@ -853,7 +452,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed)) return parsed;
         }
       } catch (_) {}
       return DEFAULT_GAMES;
@@ -922,6 +521,15 @@
         gamesGrid.classList.add('hidden');
         emptyState.classList.remove('hidden');
         emptyState.classList.add('flex');
+        if (games.length === 0) {
+          emptyStateTitle.textContent = 'Your library is empty';
+          emptyStateDesc.innerHTML = 'Open the <code class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-cyan-300 font-mono text-xs">games.json</code> Manager to add iframe embeds or upload a local JSON file.';
+          resetFiltersBtn.classList.add('hidden');
+        } else {
+          emptyStateTitle.textContent = 'No games match your filter';
+          emptyStateDesc.textContent = 'Try another search term or add a new iframe entry in the JSON manager.';
+          resetFiltersBtn.classList.remove('hidden');
+        }
         return;
       }
 
@@ -1110,6 +718,7 @@
     jsonTextarea.addEventListener('input', validateLiveJson);
     document.getElementById('openJsonBtn').onclick = openJsonModal;
     document.getElementById('quickAddJsonBtn').onclick = openJsonModal;
+    document.getElementById('emptyOpenJsonBtn').onclick = openJsonModal;
     document.getElementById('footerJsonBtn').onclick = openJsonModal;
     document.getElementById('closeJsonModalBtn').onclick = closeJsonModal;
     document.getElementById('cancelJsonBtn').onclick = closeJsonModal;
@@ -1187,14 +796,14 @@
 
     function resetToDefaults() {
       localStorage.removeItem(STORAGE_KEY);
-      games = DEFAULT_GAMES;
+      games = [];
       if (!playerView.classList.contains('hidden')) closePlayer();
       if (!jsonModal.classList.contains('hidden')) {
         jsonTextarea.value = JSON.stringify(games, null, 2);
         validateLiveJson();
       }
       renderGrid();
-      showToast('Restored default library');
+      showToast('Library cleared');
     }
 
     document.getElementById('footerResetBtn').onclick = resetToDefaults;
